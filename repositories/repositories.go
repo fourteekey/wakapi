@@ -31,17 +31,18 @@ type IAliasRepository interface {
 type IHeartbeatRepository interface {
 	IBaseRepository
 	InsertBatch([]*models.Heartbeat) error
+	UpdateColumnsBatch([]*models.Heartbeat, ...string) error
 	GetAll() ([]*models.Heartbeat, error)
 	GetWithin(time.Time, time.Time, *models.User) ([]*models.Heartbeat, error)
 	GetAllWithinByFilters(time.Time, time.Time, *models.User, map[string][]string) ([]*models.Heartbeat, error)
-	GetLatestByFilters(*models.User, map[string][]string) (*models.Heartbeat, error)
+	GetLatestByFilters(*models.User, map[string][]string, time.Time) (*models.Heartbeat, error)
 	GetFirstAll() ([]*models.TimeByUser, error)
 	GetLastAll() ([]*models.TimeByUser, error)
 	GetRangeByUser(*models.User) (*models.RangeByUser, error)
 	GetLatestByUser(*models.User) (*models.Heartbeat, error)
 	GetLatestByOriginAndUser(string, *models.User) (*models.Heartbeat, error)
+	GetLatestByUserWithin(string, map[string][]string, time.Time, time.Time) (*models.Heartbeat, error)
 	StreamWithin(time.Time, time.Time, *models.User) (chan *models.Heartbeat, error)
-	StreamWithinExcludingHeartbeats(time.Time, time.Time, *models.User, []models.HeartbeatExclusionFilter) (chan *models.Heartbeat, error)
 	StreamWithinByFilters(time.Time, time.Time, *models.User, map[string][]string) (chan *models.Heartbeat, error)
 	StreamWithinBatched(time.Time, time.Time, *models.User, int) (chan []*models.Heartbeat, error)
 	StreamByUserBatched(*models.User, int) (chan []*models.Heartbeat, error)

@@ -43,6 +43,7 @@ type IProjectService interface {
 type IHeartbeatService interface {
 	Insert(*models.Heartbeat) error
 	InsertBatch([]*models.Heartbeat) error
+	NormalizeAIHeartbeats(*models.User, time.Time, time.Time) (int, error)
 	Count(bool) (int64, error)
 	CountByUser(*models.User) (int64, error)
 	CountByUsers([]*models.User) ([]*models.CountByUser, error)
@@ -55,12 +56,11 @@ type IHeartbeatService interface {
 	GetLastByUser(*models.User) (time.Time, error)
 	GetLatestByUser(*models.User, bool) (*models.Heartbeat, error)
 	GetLatestByOriginAndUser(string, *models.User) (*models.Heartbeat, error)
-	GetLatestByFilters(*models.User, *models.Filters, bool) (*models.Heartbeat, error)
+	GetLatestByFilters(*models.User, *models.Filters, bool, time.Time) (*models.Heartbeat, error)
 	GetEntitySetByUser(uint8, string) ([]string, error)
 	SearchBranchesByUser(string, string, string, time.Time, time.Time, int) ([]string, error)
 	StreamAllWithin(time.Time, time.Time, *models.User) (chan *models.Heartbeat, error)
 	StreamAllWithinRaw(time.Time, time.Time, *models.User) (chan *models.Heartbeat, error)
-	StreamAllWithinExcludingHeartbeats(time.Time, time.Time, *models.User, []models.HeartbeatExclusionFilter) (chan *models.Heartbeat, error)
 	StreamAllWithinByFilters(time.Time, time.Time, *models.User, *models.Filters) (chan *models.Heartbeat, error)
 	DeleteBefore(time.Time) error
 	DeleteByUser(*models.User) error
@@ -182,6 +182,7 @@ type IUserService interface {
 	ChangeUserId(*models.User, string) (*models.User, error)
 	ResetApiKey(*models.User) (*models.User, error)
 	SetWakatimeApiCredentials(*models.User, string, string) (*models.User, error)
+	SetWakatimeOAuthCredentials(*models.User, string, string) (*models.User, error)
 	GenerateResetToken(*models.User) (*models.User, error)
 	GenerateUnsubscribeToken(*models.User) (*models.User, error)
 	FlushCache()
